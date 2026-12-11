@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS messenger_events (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  page_id VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  psid VARCHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  kind ENUM('message','delivery') NOT NULL,
+  event_key CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  fingerprint CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  meta_timestamp BIGINT UNSIGNED NOT NULL,
+  message_text TEXT NULL,
+  delivery_mid VARCHAR(512) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  status ENUM('pending','done','failed','uncertain') NOT NULL DEFAULT 'pending',
+  attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  next_attempt_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  requires_ack BOOLEAN NULL,
+  summary_ack_ms BIGINT UNSIGNED NULL,
+  failure_code VARCHAR(48) CHARACTER SET ascii COLLATE ascii_bin NULL,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_messenger_event (page_id, event_key),
+  KEY ix_messenger_due (page_id, status, next_attempt_at, meta_timestamp, id),
+  KEY ix_messenger_actor (page_id, psid, kind, status, meta_timestamp, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

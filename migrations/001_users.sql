@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  channel VARCHAR(32) COLLATE utf8mb4_0900_bin NOT NULL,
+  external_id VARCHAR(191) COLLATE utf8mb4_0900_bin NOT NULL,
+  created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  CONSTRAINT uq_users_identity UNIQUE (channel, external_id),
+  CONSTRAINT ck_users_identity CHECK (CHAR_LENGTH(TRIM(channel)) > 0 AND CHAR_LENGTH(TRIM(external_id)) > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

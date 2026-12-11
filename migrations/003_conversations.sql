@@ -1,0 +1,12 @@
+CREATE TABLE IF NOT EXISTS conversations (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  state JSON NOT NULL,
+  greeted_at TIMESTAMP(6) NULL,
+  created_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at TIMESTAMP(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  CONSTRAINT uq_conversations_user UNIQUE (user_id),
+  CONSTRAINT uq_conversations_owner UNIQUE (id, user_id),
+  CONSTRAINT fk_conversations_user FOREIGN KEY (user_id) REFERENCES users(id),
+  CONSTRAINT ck_conversations_state CHECK (JSON_TYPE(state) = 'OBJECT')
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
